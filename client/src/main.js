@@ -590,6 +590,8 @@ $("login-form").addEventListener("submit", async (event) => {
       body: JSON.stringify({ usuario, clave }),
     });
     if (!respuesta.ok) {
+      const data = await respuesta.json().catch(() => ({}));
+      error.textContent = data.error || "Usuario o contraseña incorrectos.";
       error.hidden = false;
       return;
     }
