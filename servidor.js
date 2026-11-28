@@ -14,8 +14,21 @@ const { registrarRutas } = require("./src/infraestructura/rutasExpress");
 
 const PUERTO = process.env.PORT || 3000;
 const RAIZ = __dirname;
-const SAL_CLAVE = "c360-sal";
-const HASH_CLAVE = "6b8a50c55ab9e22856f6fa6893c87f3688413ed66ad9753f4d482bd0add05aaf";
+const CUENTAS = [
+  {
+    usuario: "admin",
+    nombre: "Administrador",
+    sal: "c360-sal",
+    hash_clave: "6b8a50c55ab9e22856f6fa6893c87f3688413ed66ad9753f4d482bd0add05aaf",
+  },
+  {
+    usuario: "lizandro.reyes",
+    nombre: "Lizandro Reyes",
+    correo: "lizandro.reyes@utmetropolitana.edu.mx",
+    sal: "c360-docente",
+    hash_clave: "829615478179b901b65df2ea01ac24f534a6d890038f107ad2e9b6022110b16d",
+  },
+];
 
 function claveCoincide(clave, cuenta) {
   const digest = crypto.scryptSync(String(clave ?? ""), String(cuenta?.sal ?? ""), 32);
@@ -37,17 +50,16 @@ const casos = crearCasos({
   ahora: () => new Date().toISOString(),
 });
 
-async function asegurarAdministrador() {
-  const actual = await repositorio.cuentaPorUsuario("admin");
-  if (actual?.hash_clave && actual?.sal) return;
-  await repositorio.guardarCuenta({
-    usuario: "admin",
-    nombre: "Administrador",
-    algoritmo: "scrypt",
-    sal: SAL_CLAVE,
-    hash_clave: HASH_CLAVE,
-    actualizado_en: new Date().toISOString(),
-  });
+async function asegurarCuentas() {
+  for (const cuenta of CUENTAS) {
+    const actual = await repositorio.cuentaPorUsuario(cuenta.usuario);
+    if (actual?.hash_clave && actual?.sal) continue;
+    await repositorio.guardarCuenta({
+      ...cuenta,
+      algoritmo: "scrypt",
+      actualizado_en: new Date().toISOString(),
+    });
+  }
 }
 
 const app = express();
@@ -89,6 +101,6 @@ servidor.listen(PUERTO, "0.0.0.0", () => {
   console.log(`Community 360 en el puerto ${PUERTO}`);
 });
 
-asegurarAdministrador().catch((error) => {
-  console.error("La cuenta admin no se pudo comprobar en Firestore. El panel sigue en línea.", error?.code || "", String(error?.message || "").slice(0, 180));
+asegurarCuentas().catch((error) => {
+  console.error("Las cuentas no se pudieron comprobar en Firestore. El panel sigue en línea.", error?.code || "", String(error?.message || "").slice(0, 180));
 });

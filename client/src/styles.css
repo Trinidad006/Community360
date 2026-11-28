@@ -137,7 +137,7 @@ h1 {
 }
 
 .perfil dt { color: var(--muted); font-weight: 600; }
-.perfil dd { margin: 0; font-weight: 650; }
+.perfil dd { margin: 0; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
 
 label {
   display: block;
