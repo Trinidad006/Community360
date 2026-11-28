@@ -85,13 +85,10 @@ wss.on("connection", (socket, req) => {
   avisos.conectar(socket);
 });
 
-asegurarAdministrador()
-  .then(() => {
-    servidor.listen(PUERTO, "0.0.0.0", () => {
-      console.log(`Community 360 en el puerto ${PUERTO}`);
-    });
-  })
-  .catch((error) => {
-    console.error("No se pudo registrar la cuenta admin en Firestore.", error?.code || "", String(error?.message || "").slice(0, 180));
-    process.exit(1);
-  });
+servidor.listen(PUERTO, "0.0.0.0", () => {
+  console.log(`Community 360 en el puerto ${PUERTO}`);
+});
+
+asegurarAdministrador().catch((error) => {
+  console.error("La cuenta admin no se pudo comprobar en Firestore. El panel sigue en línea.", error?.code || "", String(error?.message || "").slice(0, 180));
+});
