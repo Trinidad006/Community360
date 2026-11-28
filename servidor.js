@@ -81,12 +81,7 @@ app.use(express.static(path.join(RAIZ, "client", "dist")));
 
 const servidor = http.createServer(app);
 const wss = new WebSocketServer({ server: servidor, path: "/api/tiempo-real" });
-wss.on("connection", (socket, req) => {
-  const url = new URL(req.url, "http://localhost");
-  if (!casos.sesionDe(url.searchParams.get("token") || "")) {
-    socket.close(1008, "Sesión no válida");
-    return;
-  }
+wss.on("connection", (socket) => {
   avisos.conectar(socket);
 });
 

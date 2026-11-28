@@ -1,6 +1,5 @@
 import "./styles.css";
 
-const TOKEN_KEY = "c360_token";
 const COLORES = ["#2f6fed", "#0e8f8a", "#c47d28", "#6b5bd6", "#c44b73", "#3aa0d8", "#b56b3a", "#5b7cff"];
 const COLOR_FIJO = {
   en_riesgo: "#c47d28",
@@ -405,26 +404,10 @@ function pintarFicha() {
     </div>`;
 }
 
-function mostrarApp(visible) {
-  $("login").hidden = visible;
-  $("app").hidden = !visible;
-}
-
-function token() {
-  return sessionStorage.getItem(TOKEN_KEY) || "";
-}
-
 async function api(ruta, opciones = {}) {
   const headers = new Headers(opciones.headers || {});
-  if (token()) headers.set("Authorization", `Bearer ${token()}`);
   if (opciones.body) headers.set("Content-Type", "application/json");
-  const respuesta = await fetch(ruta, { ...opciones, headers });
-  if (respuesta.status === 401) {
-    sessionStorage.removeItem(TOKEN_KEY);
-    mostrarApp(false);
-    throw new Error("sesion");
-  }
-  return respuesta;
+  return fetch(ruta, { ...opciones, headers });
 }
 
 const AVISOS = {
@@ -472,7 +455,7 @@ function conectarTiempoReal() {
   if (state.socket && state.socket.readyState < 2) return;
   const generacion = ++generacionSocket;
   const protocolo = location.protocol === "https:" ? "wss" : "ws";
-  const socket = new WebSocket(`${protocolo}://${location.host}/api/tiempo-real?token=${encodeURIComponent(token())}`);
+  const socket = new WebSocket(`${protocolo}://${location.host}/api/tiempo-real`);
   state.socket = socket;
   socket.onopen = () => marcarVivo("on", "En vivo");
   socket.onmessage = (mensaje) => {
@@ -563,60 +546,9 @@ $("buscar").addEventListener("input", (event) => {
   if (state.usuarios.length || state.interacciones.length || state.cuarentena.length) pintar();
 });
 
-$("logout").addEventListener("click", () => {
-  const aviso = token() ? api("/api/auth/logout", { method: "POST" }) : Promise.resolve();
-  aviso.finally(() => {
-    sessionStorage.removeItem(TOKEN_KEY);
-    cortarTiempoReal();
-    state.usuario = null;
-    state.busqueda = "";
-    $("buscar").value = "";
-    $("bitacora-lista").replaceChildren();
-    $("bitacora-vacio").hidden = false;
-    mostrarApp(false);
-  });
+cargar().catch((error) => {
+  const aviso = document.createElement("p");
+  aviso.className = "empty";
+  aviso.textContent = error.detalle || "La API no entregó los datos del panel.";
+  $("view").replaceChildren(aviso);
 });
-
-$("login-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const usuario = $("usuario").value.trim();
-  const clave = $("clave").value;
-  const error = $("login-error");
-  error.textContent = "Usuario o contraseña incorrectos.";
-  try {
-    const respuesta = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ usuario, clave }),
-    });
-    if (!respuesta.ok) {
-      const data = await respuesta.json().catch(() => ({}));
-      error.textContent = data.error || "Usuario o contraseña incorrectos.";
-      error.hidden = false;
-      return;
-    }
-    const data = await respuesta.json();
-    sessionStorage.setItem(TOKEN_KEY, data.token);
-  } catch {
-    error.textContent = "No se pudo contactar la API.";
-    error.hidden = false;
-    return;
-  }
-  error.hidden = true;
-  $("clave").value = "";
-  mostrarApp(true);
-  cargar().catch((error) => {
-    const aviso = document.createElement("p");
-    aviso.className = "empty";
-    aviso.textContent = error.detalle || "La API no entregó los datos del panel.";
-    $("view").replaceChildren(aviso);
-  });
-});
-
-if (token()) {
-  mostrarApp(true);
-  cargar().catch(() => {
-    sessionStorage.removeItem(TOKEN_KEY);
-    mostrarApp(false);
-  });
-}

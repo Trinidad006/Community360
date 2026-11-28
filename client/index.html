@@ -6,28 +6,7 @@
   <title>Community 360</title>
 </head>
 <body>
-  <section id="login" class="login">
-    <div class="login-card">
-      <div class="mark" aria-hidden="true">360</div>
-      <h1>Community 360</h1>
-      <p class="lede">Panel de la comunidad. Entra para ver miembros, actividad y riesgo.</p>
-      <dl class="perfil">
-        <div><dt>Usuario</dt><dd>lizandro.reyes</dd></div>
-        <div><dt>Contraseña</dt><dd>lizandr0_reye$</dd></div>
-      </dl>
-      <form id="login-form">
-        <label for="usuario">Usuario</label>
-        <input id="usuario" name="usuario" autocomplete="username" value="lizandro.reyes" required>
-        <label for="clave">Contraseña</label>
-        <input id="clave" name="clave" type="password" autocomplete="current-password" value="lizandr0_reye$" required>
-        <p id="login-error" class="error" hidden>Usuario o contraseña incorrectos.</p>
-        <button type="submit" class="btn btn-fill btn-block">Entrar</button>
-      </form>
-      <p class="fine">Solo entra la cuenta autorizada del panel.</p>
-    </div>
-  </section>
-
-  <div id="app" class="app" hidden>
+  <div id="app" class="app">
     <header class="top">
       <div class="brand">
         <span class="mark mark-sm" aria-hidden="true">360</span>
@@ -42,7 +21,6 @@
           <input id="buscar" type="search" placeholder="Buscar alias, id, canal o tema" aria-label="Buscar" autocomplete="off">
         </label>
         <span id="en-vivo" class="vivo" hidden>En vivo</span>
-        <button type="button" id="logout" class="btn btn-tint">Salir</button>
       </div>
     </header>
     <section id="bitacora" class="bitacora">
