@@ -27,7 +27,14 @@ function crearCasos({ repositorio, sesiones, avisos, credenciales, ahora }) {
 
   return {
     async iniciarSesion({ usuario, clave }) {
-      const cuenta = await repositorio.cuentaPorUsuario(texto(usuario));
+      const nombre = texto(usuario);
+      let cuenta = await repositorio.cuentaPorUsuario(nombre);
+      if (!cuenta) {
+        const prevista = (credenciales.cuentas || []).find((item) => item.usuario === nombre);
+        if (!prevista) return { status: 401, body: { error: "Usuario o contraseña incorrectos." } };
+        await repositorio.guardarCuenta({ ...prevista, algoritmo: "scrypt", actualizado_en: ahora() });
+        cuenta = await repositorio.cuentaPorUsuario(nombre);
+      }
       if (!cuenta || !credenciales.claveCoincide(clave, cuenta)) {
         return { status: 401, body: { error: "Usuario o contraseña incorrectos." } };
       }

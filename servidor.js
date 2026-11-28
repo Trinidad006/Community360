@@ -46,21 +46,9 @@ const casos = crearCasos({
   repositorio,
   sesiones: crearSesiones({ ahora: () => Date.now(), duracionMs: 8 * 60 * 60 * 1000 }),
   avisos,
-  credenciales: { claveCoincide },
+  credenciales: { claveCoincide, cuentas: CUENTAS },
   ahora: () => new Date().toISOString(),
 });
-
-async function asegurarCuentas() {
-  for (const cuenta of CUENTAS) {
-    const actual = await repositorio.cuentaPorUsuario(cuenta.usuario);
-    if (actual?.hash_clave && actual?.sal) continue;
-    await repositorio.guardarCuenta({
-      ...cuenta,
-      algoritmo: "scrypt",
-      actualizado_en: new Date().toISOString(),
-    });
-  }
-}
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
@@ -101,6 +89,3 @@ servidor.listen(PUERTO, "0.0.0.0", () => {
   console.log(`Community 360 en el puerto ${PUERTO}`);
 });
 
-asegurarCuentas().catch((error) => {
-  console.error("Las cuentas no se pudieron comprobar en Firestore. El panel sigue en línea.", error?.code || "", String(error?.message || "").slice(0, 180));
-});
