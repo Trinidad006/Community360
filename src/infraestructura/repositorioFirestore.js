@@ -83,6 +83,15 @@ function crearRepositorioFirestore(db) {
     async agregarCuarentena(doc) {
       await db.collection("cuarentena").doc(doc.id_interaccion).set(doc);
     },
+    async cuentaPorUsuario(usuario) {
+      if (!usuario) return null;
+      const directo = await db.collection("cuentas").doc(usuario).get();
+      if (!directo.exists) return null;
+      return plano(directo.data());
+    },
+    async guardarCuenta(cuenta) {
+      await db.collection("cuentas").doc(cuenta.usuario).set(cuenta, { merge: true });
+    },
   };
 }
 

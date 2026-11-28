@@ -26,11 +26,12 @@ function crearCasos({ repositorio, sesiones, avisos, credenciales, ahora }) {
   }
 
   return {
-    iniciarSesion({ usuario, clave }) {
-      if (texto(usuario) !== credenciales.usuario || !credenciales.claveValida(clave)) {
+    async iniciarSesion({ usuario, clave }) {
+      const cuenta = await repositorio.cuentaPorUsuario(texto(usuario));
+      if (!cuenta || !credenciales.claveCoincide(clave, cuenta)) {
         return { status: 401, body: { error: "Usuario o contraseña incorrectos." } };
       }
-      return { status: 200, body: { token: sesiones.abrir(credenciales.usuario), usuario: credenciales.usuario } };
+      return { status: 200, body: { token: sesiones.abrir(cuenta.usuario), usuario: cuenta.usuario } };
     },
 
     cerrarSesion(token) {

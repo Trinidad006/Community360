@@ -17,23 +17,38 @@ const RAIZ = __dirname;
 const SAL_CLAVE = "c360-sal";
 const HASH_CLAVE = "6b8a50c55ab9e22856f6fa6893c87f3688413ed66ad9753f4d482bd0add05aaf";
 
-function claveValida(clave) {
-  const digest = crypto.scryptSync(String(clave ?? ""), SAL_CLAVE, 32);
-  const esperado = Buffer.from(HASH_CLAVE, "hex");
-  return digest.length === esperado.length && crypto.timingSafeEqual(digest, esperado);
+function claveCoincide(clave, cuenta) {
+  const digest = crypto.scryptSync(String(clave ?? ""), String(cuenta?.sal ?? ""), 32);
+  const esperado = Buffer.from(String(cuenta?.hash_clave ?? ""), "hex");
+  if (!esperado.length || digest.length !== esperado.length) return false;
+  return crypto.timingSafeEqual(digest, esperado);
 }
 
 const credencial = credencialFirebase();
 const firebase = initializeApp({ credential: cert(credencial) });
 const db = initializeFirestore(firebase, { preferRest: true });
+const repositorio = crearRepositorioFirestore(db);
 const avisos = crearAvisos();
 const casos = crearCasos({
-  repositorio: crearRepositorioFirestore(db),
+  repositorio,
   sesiones: crearSesiones({ ahora: () => Date.now(), duracionMs: 8 * 60 * 60 * 1000 }),
   avisos,
-  credenciales: { usuario: "admin", claveValida },
+  credenciales: { claveCoincide },
   ahora: () => new Date().toISOString(),
 });
+
+async function asegurarAdministrador() {
+  const actual = await repositorio.cuentaPorUsuario("admin");
+  if (actual?.hash_clave && actual?.sal) return;
+  await repositorio.guardarCuenta({
+    usuario: "admin",
+    nombre: "Administrador",
+    algoritmo: "scrypt",
+    sal: SAL_CLAVE,
+    hash_clave: HASH_CLAVE,
+    actualizado_en: new Date().toISOString(),
+  });
+}
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
@@ -70,6 +85,13 @@ wss.on("connection", (socket, req) => {
   avisos.conectar(socket);
 });
 
-servidor.listen(PUERTO, "0.0.0.0", () => {
-  console.log(`Community 360 en el puerto ${PUERTO}`);
-});
+asegurarAdministrador()
+  .then(() => {
+    servidor.listen(PUERTO, "0.0.0.0", () => {
+      console.log(`Community 360 en el puerto ${PUERTO}`);
+    });
+  })
+  .catch((error) => {
+    console.error("No se pudo registrar la cuenta admin en Firestore.", error?.code || "", String(error?.message || "").slice(0, 180));
+    process.exit(1);
+  });
