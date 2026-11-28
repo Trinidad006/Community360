@@ -1,0 +1,19 @@
+{
+  "name": "community360",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "node arrancar.js",
+    "dev:api": "node arrancar.js",
+    "dev:web": "vite --config client/vite.config.mjs",
+    "build": "vite build --config client/vite.config.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase-admin": "^14.5.1",
+    "vite": "^8.3.8",
+    "ws": "^8.18.3"
+  }
+}

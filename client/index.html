@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Community 360</title>
+</head>
+<body>
+  <section id="login" class="login">
+    <div class="login-card">
+      <div class="mark" aria-hidden="true">360</div>
+      <h1>Community 360</h1>
+      <p class="lede">Panel de la comunidad. Entra para ver miembros, actividad y riesgo.</p>
+      <dl class="perfil">
+        <div><dt>Nombre</dt><dd>Administrador</dd></div>
+        <div><dt>Usuario</dt><dd>admin</dd></div>
+        <div><dt>Contraseña</dt><dd>community360</dd></div>
+      </dl>
+      <form id="login-form">
+        <label for="usuario">Usuario</label>
+        <input id="usuario" name="usuario" autocomplete="username" value="admin" required>
+        <label for="clave">Contraseña</label>
+        <input id="clave" name="clave" type="password" autocomplete="current-password" value="community360" required>
+        <p id="login-error" class="error" hidden>Usuario o contraseña incorrectos.</p>
+        <button type="submit" class="btn btn-fill btn-block">Entrar</button>
+      </form>
+      <p class="fine">Solo entra la cuenta autorizada del panel.</p>
+    </div>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <header class="top">
+      <div class="brand">
+        <span class="mark mark-sm" aria-hidden="true">360</span>
+        <div>
+          <strong>Community 360</strong>
+          <span>Cloud Firestore</span>
+        </div>
+      </div>
+      <nav id="nav" class="segment" aria-label="Secciones"></nav>
+      <div class="herramientas">
+        <label class="buscar">
+          <input id="buscar" type="search" placeholder="Buscar alias, id, canal o tema" aria-label="Buscar" autocomplete="off">
+        </label>
+        <span id="en-vivo" class="vivo" hidden>En vivo</span>
+        <button type="button" id="logout" class="btn btn-tint">Salir</button>
+      </div>
+    </header>
+    <section id="bitacora" class="bitacora">
+      <h2>Registro en vivo</h2>
+      <p id="bitacora-vacio" class="note">Cada cambio que llegue por WebSocket queda aquí, con la hora en que se hizo.</p>
+      <ol id="bitacora-lista"></ol>
+    </section>
+    <main id="view" class="view"></main>
+  </div>
+
+  <div id="sheet" class="sheet" hidden></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
