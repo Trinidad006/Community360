@@ -1,6 +1,10 @@
 const crypto = require("crypto");
+const dns = require("dns");
+const fs = require("fs");
 const http = require("http");
 const path = require("path");
+
+dns.setDefaultResultOrder("ipv4first");
 const express = require("express");
 const { WebSocketServer } = require("ws");
 const { initializeApp, cert } = require("firebase-admin/app");
@@ -39,7 +43,8 @@ function claveCoincide(clave, cuenta) {
 
 const credencial = credencialFirebase();
 const firebase = initializeApp({ credential: cert(credencial) });
-const db = initializeFirestore(firebase, { preferRest: true });
+const filtroLocal = fs.existsSync(path.join(RAIZ, "certs", "sophos-ca.pem"));
+const db = initializeFirestore(firebase, filtroLocal ? { preferRest: true } : {});
 const repositorio = crearRepositorioFirestore(db);
 const avisos = crearAvisos();
 const casos = crearCasos({
